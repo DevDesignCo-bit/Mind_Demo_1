@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sequence Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101A1D; --bg-soft:#16262B; --surface:#1C2E33; --text:#EFEBDE; --text-dim:#8CA0A3; --border:rgba(255,255,255,.08);
+    --p1:#62B1C2; --p2:#b8e8d8; --p3:#c9b8ff; --p4:#ffd3a5;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  body.light{ --bg:#EFEBDE; --bg-soft:#E4DFCE; --surface:#FAF7EA; --text:#101A1D; --text-dim:#7C7C72; --border:rgba(0,0,0,.08); --shadow:0 10px 30px rgba(0,0,0,.08); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;transition:background .4s,color .4s}
+  .app{display:flex;flex-direction:column;height:100dvh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg-soft)}
+  h1{font-family:'Manrope',sans-serif;font-size:17px;margin:0;font-weight:700}
+  .hud{display:flex;align-items:center;gap:14px}
+  .stat{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  .stat .label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);font-weight:600}
+  .stat .value{font-family:'Manrope',sans-serif;font-weight:700;font-size:18px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .icon-btn svg{width:18px;height:18px}
+  .lang-select{height:38px;padding:0 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Manrope',sans-serif;font-weight:700;font-size:12px;cursor:pointer;outline:none}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px;position:relative}
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(78vw,340px);aspect-ratio:1}
+  .pad{border-radius:24px;border:none;cursor:pointer;opacity:.55;transition:opacity .15s,transform .1s;box-shadow:var(--shadow)}
+  .pad:active{transform:scale(.96)}
+  .pad.on{opacity:1;box-shadow:0 0 0 4px rgba(255,255,255,.15), var(--shadow)}
+  .pad.p1{background:var(--p1)} .pad.p2{background:var(--p2)} .pad.p3{background:var(--p3)} .pad.p4{background:var(--p4)}
+  .center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+  .center span{font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;color:var(--text-dim)}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--bg) 78%, transparent);backdrop-filter:blur(6px)}
+  .overlay.hidden{display:none}
+  .card{max-width:320px;width:88%;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:30px 26px;box-shadow:var(--shadow)}
+  .card h2{font-family:'Manrope',sans-serif;margin:0 0 10px}
+  .card p{font-size:14px;color:var(--text-dim);line-height:1.5;margin:0 0 20px}
+  .play-btn{border:none;background:linear-gradient(135deg,var(--p1),#3E8A9B);color:#0B1F24;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;padding:13px 30px;border-radius:999px;cursor:pointer}
+  footer{text-align:center;font-size:11px;color:var(--text-dim);padding:8px 14px;background:var(--bg-soft);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 data-i18n="title">Sequence Memory</h1>
+    <div class="hud">
+      <div class="stat"><span class="label" data-i18n="roundLabel">Round</span><span class="value" id="roundVal">0</span></div>
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="pl">PL</option>
+        <option value="ar">AR</option>
+      </select>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="board" id="board">
+      <button class="pad p1" data-i="0"></button>
+      <button class="pad p2" data-i="1"></button>
+      <button class="pad p3" data-i="2"></button>
+      <button class="pad p4" data-i="3"></button>
+    </div>
+    <div class="center" id="centerMsg"><span id="centerMsgText">Watch, memorize, and repeat</span></div>
+    <div class="overlay" id="overlay">
+      <div class="card">
+        <h2 id="cardTitle">Sequence Memory</h2>
+        <p id="cardText">Watch the color pattern and repeat it by tapping the same tiles in order. Each round adds one more tile.</p>
+        <button class="play-btn" id="playBtn">Start</button>
+      </div>
+    </div>
+  </main>
+  <footer data-i18n="footerText">Repeat the sequence by tapping the colors in the same order</footer>
+</div>
+<script>
+(function(){
+  const body=document.body, themeToggle=document.getElementById('themeToggle'), themeIcon=document.getElementById('themeIcon');
+  const sun='<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const moon='<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>';
+  let isLight=false;
+  function applyTheme(){ body.classList.toggle('light',isLight); themeIcon.innerHTML=isLight?moon:sun; }
+  themeToggle.addEventListener('click',()=>{isLight=!isLight;applyTheme();});
+  applyTheme();
+
+  const translations = {
+    en:{ title:"Sequence Memory", roundLabel:"Round", introText:"Watch the color pattern and repeat it by tapping the same tiles in order. Each round adds one more tile.", startBtn:"Start", footerText:"Repeat the sequence by tapping the colors in the same order", watchMemorize:"Watch, memorize, and repeat", watching:"Watch…", nowRepeat:"Now repeat", niceNext:"Nice! Preparing next round…", gameOverTitle:"Game over", gameOverText:"You reached round {n}. Want to try again?", retryBtn:"Retry" },
+    es:{ title:"Memoria de Secuencia", roundLabel:"Ronda", introText:"Observa el patrón de colores y repítelo tocando las mismas casillas en orden. Cada ronda suma una casilla más.", startBtn:"Empezar", footerText:"Repite la secuencia tocando los colores en el mismo orden", watchMemorize:"Mira, memoriza y repite", watching:"Observa…", nowRepeat:"Ahora repite", niceNext:"¡Bien! Preparando siguiente ronda…", gameOverTitle:"Fin del juego", gameOverText:"Llegaste a la ronda {n}. ¿Quieres intentarlo de nuevo?", retryBtn:"Reintentar" },
+    de:{ title:"Sequenz-Gedächtnis", roundLabel:"Runde", introText:"Beobachte das Farbmuster und wiederhole es, indem du dieselben Felder in der richtigen Reihenfolge berührst. Jede Runde fügt ein weiteres Feld hinzu.", startBtn:"Start", footerText:"Wiederhole die Sequenz, indem du die Farben in derselben Reihenfolge berührst", watchMemorize:"Schauen, merken, wiederholen", watching:"Beobachten…", nowRepeat:"Jetzt wiederholen", niceNext:"Gut! Nächste Runde wird vorbereitet…", gameOverTitle:"Spiel vorbei", gameOverText:"Du hast Runde {n} erreicht. Nochmal versuchen?", retryBtn:"Erneut versuchen" },
+    fr:{ title:"Mémoire de Séquence", roundLabel:"Manche", introText:"Observe le motif de couleurs et reproduis-le en touchant les mêmes cases dans l'ordre. Chaque manche ajoute une case supplémentaire.", startBtn:"Commencer", footerText:"Reproduis la séquence en touchant les couleurs dans le même ordre", watchMemorize:"Regarde, mémorise et répète", watching:"Observation…", nowRepeat:"À toi de jouer", niceNext:"Bien joué ! Préparation de la manche suivante…", gameOverTitle:"Partie terminée", gameOverText:"Tu as atteint la manche {n}. Veux-tu réessayer ?", retryBtn:"Réessayer" },
+    pl:{ title:"Pamięć Sekwencji", roundLabel:"Runda", introText:"Obserwuj wzór kolorów i powtórz go, dotykając tych samych pól w odpowiedniej kolejności. Każda runda dodaje jedno pole więcej.", startBtn:"Start", footerText:"Powtórz sekwencję, dotykając kolorów w tej samej kolejności", watchMemorize:"Patrz, zapamiętaj i powtórz", watching:"Obserwuj…", nowRepeat:"Teraz powtórz", niceNext:"Świetnie! Przygotowywanie kolejnej rundy…", gameOverTitle:"Koniec gry", gameOverText:"Dotarłeś do rundy {n}. Chcesz spróbować ponownie?", retryBtn:"Spróbuj ponownie" },
+    ar:{ title:"ذاكرة التسلسل", roundLabel:"الجولة", introText:"راقب نمط الألوان وكرره بلمس نفس المربعات بالترتيب. كل جولة تضيف مربعًا إضافيًا.", startBtn:"ابدأ", footerText:"كرر التسلسل بلمس الألوان بنفس الترتيب", watchMemorize:"شاهد واحفظ وكرر", watching:"شاهد…", nowRepeat:"الآن كرر", niceNext:"أحسنت! جارٍ تجهيز الجولة التالية…", gameOverTitle:"انتهت اللعبة", gameOverText:"وصلت إلى الجولة {n}. هل تريد المحاولة مرة أخرى؟", retryBtn:"أعد المحاولة" }
+  };
+  let lang='en';
+  function t(key, vars){
+    let str=(translations[lang]&&translations[lang][key])||translations.en[key]||key;
+    if(vars){ Object.keys(vars).forEach(k=>{ str=str.replace('{'+k+'}', vars[k]); }); }
+    return str;
+  }
+
+  const pads=[...document.querySelectorAll('.pad')];
+  const roundVal=document.getElementById('roundVal');
+  const overlay=document.getElementById('overlay');
+  const cardTitle=document.getElementById('cardTitle');
+  const cardText=document.getElementById('cardText');
+  const playBtn=document.getElementById('playBtn');
+  const centerMsgText=document.getElementById('centerMsgText');
+  const langSelect=document.getElementById('langSelect');
+
+  let sequence=[], userStep=0, round=0, accepting=false;
+  let overlayMode='intro';
+  let centerKey='watchMemorize';
+
+  function setMsg(key){ centerKey=key; centerMsgText.textContent=t(key); }
+
+  function renderOverlay(){
+    if(overlayMode==='intro'){
+      cardTitle.textContent=t('title');
+      cardText.textContent=t('introText');
+      playBtn.textContent=t('startBtn');
+    } else {
+      cardTitle.textContent=t('gameOverTitle');
+      cardText.textContent=t('gameOverText',{n:round});
+      playBtn.textContent=t('retryBtn');
+    }
+  }
+
+  function applyStaticTexts(){
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=t(el.getAttribute('data-i18n')); });
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    document.title=t('title');
+    centerMsgText.textContent=t(centerKey);
+    renderOverlay();
+  }
+
+  langSelect.value=lang;
+  langSelect.addEventListener('change', ()=>{ lang=langSelect.value; applyStaticTexts(); });
+
+  function flash(i, dur){
+    return new Promise(res=>{
+      pads[i].classList.add('on');
+      setTimeout(()=>{ pads[i].classList.remove('on'); setTimeout(res,150); }, dur);
+    });
+  }
+
+  async function playSequence(){
+    accepting=false; setMsg('watching');
+    await new Promise(r=>setTimeout(r,400));
+    for(const i of sequence){ await flash(i, Math.max(280, 550-round*15)); }
+    userStep=0; accepting=true; setMsg('nowRepeat');
+  }
+
+  function nextRound(){
+    round+=1; roundVal.textContent=round;
+    sequence.push(Math.floor(Math.random()*4));
+    playSequence();
+  }
+
+  function fail(){
+    accepting=false;
+    overlayMode='result';
+    renderOverlay();
+    overlay.classList.remove('hidden');
+  }
+
+  pads.forEach(pad=>{
+    pad.addEventListener('pointerdown', ()=>{
+      if(!accepting) return;
+      const i=parseInt(pad.dataset.i,10);
+      pad.classList.add('on');
+      setTimeout(()=>pad.classList.remove('on'),150);
+      if(i===sequence[userStep]){
+        userStep++;
+        if(userStep===sequence.length){
+          accepting=false; setMsg('niceNext');
+          setTimeout(nextRound, 700);
+        }
+      } else {
+        fail();
+      }
+    });
+  });
+
+  playBtn.addEventListener('click', ()=>{
+    overlay.classList.add('hidden');
+    sequence=[]; round=0; roundVal.textContent=0;
+    overlayMode='intro';
+    nextRound();
+  });
+
+  applyStaticTexts();
+})();
+</script>
+</body>
+</html>

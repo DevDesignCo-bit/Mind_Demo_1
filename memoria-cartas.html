@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Memory Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101A1D; --bg-soft:#16262B; --surface:#1C2E33; --card-back:#2b3040; --text:#EFEBDE; --text-dim:#8CA0A3; --border:rgba(255,255,255,.08);
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  body.light{ --bg:#EFEBDE; --bg-soft:#E4DFCE; --surface:#FAF7EA; --card-back:#ece7f7; --text:#101A1D; --text-dim:#7C7C72; --border:rgba(0,0,0,.08); --shadow:0 10px 30px rgba(0,0,0,.08); }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:'Manrope',sans-serif;transition:background .4s,color .4s}
+  .app{display:flex;flex-direction:column;height:100dvh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:var(--bg-soft)}
+  h1{font-family:'Manrope',sans-serif;font-size:17px;margin:0;font-weight:700}
+  .hud{display:flex;align-items:center;gap:14px}
+  .stat{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+  .stat .label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--text-dim);font-weight:600}
+  .stat .value{font-family:'Manrope',sans-serif;font-weight:700;font-size:18px}
+  .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .icon-btn svg{width:18px;height:18px}
+  .lang-select{height:38px;padding:0 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'Manrope',sans-serif;font-weight:700;font-size:12px;cursor:pointer;outline:none}
+  main{flex:1;display:flex;align-items:center;justify-content:center;padding:18px;position:relative}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:min(90vw,420px)}
+  .card{aspect-ratio:1;perspective:600px;cursor:pointer}
+  .card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .35s ease}
+  .card.flipped .card-inner, .card.matched .card-inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;box-shadow:var(--shadow)}
+  .face.back{background:var(--card-back)}
+  .face.front{transform:rotateY(180deg);font-size:26px}
+  .card.matched .face.front{opacity:.45}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb, var(--bg) 78%, transparent);backdrop-filter:blur(6px)}
+  .overlay.hidden{display:none}
+  .card2{max-width:320px;width:88%;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:22px;padding:30px 26px;box-shadow:var(--shadow)}
+  .card2 h2{font-family:'Manrope',sans-serif;margin:0 0 10px}
+  .card2 p{font-size:14px;color:var(--text-dim);line-height:1.5;margin:0 0 20px}
+  .play-btn{border:none;background:linear-gradient(135deg,#62B1C2,#3E8A9B);color:#0B1F24;font-family:'Manrope',sans-serif;font-weight:700;font-size:15px;padding:13px 30px;border-radius:999px;cursor:pointer}
+  footer{text-align:center;font-size:11px;color:var(--text-dim);padding:8px 14px;background:var(--bg-soft);border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1 data-i18n="title">Memory Cards</h1>
+    <div class="hud">
+      <div class="stat"><span class="label" data-i18n="movsLabel">Moves</span><span class="value" id="movesVal">0</span></div>
+      <div class="stat"><span class="label" data-i18n="pairsLabel">Pairs</span><span class="value" id="pairsVal">0/8</span></div>
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="en">EN</option>
+        <option value="es">ES</option>
+        <option value="de">DE</option>
+        <option value="fr">FR</option>
+        <option value="pl">PL</option>
+        <option value="ar">AR</option>
+      </select>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"><svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg></button>
+    </div>
+  </header>
+  <main>
+    <div class="grid" id="grid"></div>
+    <div class="overlay" id="overlay">
+      <div class="card2">
+        <h2 id="cardTitle">Memory Cards</h2>
+        <p id="cardText">Flip two cards each turn and find all 8 pairs using as few moves as possible.</p>
+        <button class="play-btn" id="playBtn">Start</button>
+      </div>
+    </div>
+  </main>
+  <footer data-i18n="footerText">Tap two cards to reveal them and find their pairs</footer>
+</div>
+<script>
+(function(){
+  const body=document.body, themeToggle=document.getElementById('themeToggle'), themeIcon=document.getElementById('themeIcon');
+  const sun='<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  const moon='<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>';
+  let isLight=false;
+  function applyTheme(){ body.classList.toggle('light',isLight); themeIcon.innerHTML=isLight?moon:sun; }
+  themeToggle.addEventListener('click',()=>{isLight=!isLight;applyTheme();});
+  applyTheme();
+
+  const translations = {
+    en:{ title:"Memory Cards", movsLabel:"Moves", pairsLabel:"Pairs", introText:"Flip two cards each turn and find all 8 pairs using as few moves as possible.", startBtn:"Start", footerText:"Tap two cards to reveal them and find their pairs", completedTitle:"Completed!", completedText:"You found the 8 pairs in {n} moves.", playAgainBtn:"Play again" },
+    es:{ title:"Memoria de Cartas", movsLabel:"Movs", pairsLabel:"Parejas", introText:"Da la vuelta a dos cartas por turno y encuentra las 8 parejas usando el menor número de movimientos posible.", startBtn:"Empezar", footerText:"Toca dos cartas para revelarlas y encontrar sus parejas", completedTitle:"¡Completado!", completedText:"Encontraste las 8 parejas en {n} movimientos.", playAgainBtn:"Jugar de nuevo" },
+    de:{ title:"Karten-Gedächtnis", movsLabel:"Züge", pairsLabel:"Paare", introText:"Decke pro Zug zwei Karten auf und finde alle 8 Paare mit möglichst wenigen Zügen.", startBtn:"Start", footerText:"Tippe auf zwei Karten, um sie aufzudecken und ihre Paare zu finden", completedTitle:"Geschafft!", completedText:"Du hast alle 8 Paare in {n} Zügen gefunden.", playAgainBtn:"Nochmal spielen" },
+    fr:{ title:"Mémoire des Cartes", movsLabel:"Coups", pairsLabel:"Paires", introText:"Retourne deux cartes à chaque tour et trouve les 8 paires en un minimum de coups.", startBtn:"Commencer", footerText:"Touche deux cartes pour les révéler et trouver leurs paires", completedTitle:"Terminé !", completedText:"Tu as trouvé les 8 paires en {n} coups.", playAgainBtn:"Rejouer" },
+    pl:{ title:"Pamięć Kart", movsLabel:"Ruchy", pairsLabel:"Pary", introText:"Odwracaj dwie karty na turę i znajdź wszystkie 8 par, wykonując jak najmniej ruchów.", startBtn:"Start", footerText:"Dotknij dwóch kart, aby je odsłonić i znaleźć pary", completedTitle:"Ukończono!", completedText:"Znalazłeś wszystkie 8 par w {n} ruchach.", playAgainBtn:"Zagraj ponownie" },
+    ar:{ title:"ذاكرة البطاقات", movsLabel:"الحركات", pairsLabel:"الأزواج", introText:"اقلب بطاقتين في كل دور وابحث عن الأزواج الثمانية باستخدام أقل عدد ممكن من الحركات.", startBtn:"ابدأ", footerText:"المس بطاقتين لكشفهما وإيجاد أزواجهما", completedTitle:"اكتمل!", completedText:"لقد وجدت الأزواج الثمانية في {n} حركة.", playAgainBtn:"العب مرة أخرى" }
+  };
+  let lang='en';
+  function t(key, vars){
+    let str=(translations[lang]&&translations[lang][key])||translations.en[key]||key;
+    if(vars){ Object.keys(vars).forEach(k=>{ str=str.replace('{'+k+'}', vars[k]); }); }
+    return str;
+  }
+
+  const ICONS=['●','■','▲','◆','★','♥','⬤','✿','☘','☾'];
+  const grid=document.getElementById('grid');
+  const movesVal=document.getElementById('movesVal');
+  const pairsVal=document.getElementById('pairsVal');
+  const overlay=document.getElementById('overlay');
+  const cardTitle=document.getElementById('cardTitle');
+  const cardText=document.getElementById('cardText');
+  const playBtn=document.getElementById('playBtn');
+  const langSelect=document.getElementById('langSelect');
+
+  const PAIRS=8;
+  let moves=0, matched=0, locked=false, first=null;
+  let overlayMode='intro';
+
+  function renderOverlay(){
+    if(overlayMode==='intro'){
+      cardTitle.textContent=t('title');
+      cardText.textContent=t('introText');
+      playBtn.textContent=t('startBtn');
+    } else {
+      cardTitle.textContent=t('completedTitle');
+      cardText.textContent=t('completedText',{n:moves});
+      playBtn.textContent=t('playAgainBtn');
+    }
+  }
+
+  function applyStaticTexts(){
+    document.querySelectorAll('[data-i18n]').forEach(el=>{ el.textContent=t(el.getAttribute('data-i18n')); });
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+    document.title=t('title');
+    renderOverlay();
+  }
+
+  langSelect.value=lang;
+  langSelect.addEventListener('change', ()=>{ lang=langSelect.value; applyStaticTexts(); });
+
+  function shuffle(arr){
+    for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+    return arr;
+  }
+
+  function build(){
+    grid.innerHTML='';
+    const icons = shuffle([...ICONS.slice(0,PAIRS), ...ICONS.slice(0,PAIRS)]);
+    icons.forEach((icon,i)=>{
+      const card=document.createElement('div');
+      card.className='card';
+      card.dataset.icon=icon;
+      card.innerHTML='<div class="card-inner"><div class="face back"></div><div class="face front">'+icon+'</div></div>';
+      card.addEventListener('click', ()=>handleFlip(card));
+      grid.appendChild(card);
+    });
+  }
+
+  function handleFlip(card){
+    if(locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    card.classList.add('flipped');
+    if(!first){ first=card; return; }
+    moves+=1; movesVal.textContent=moves;
+    locked=true;
+    const second=card;
+    if(first.dataset.icon===second.dataset.icon){
+      first.classList.add('matched'); second.classList.add('matched');
+      matched+=1; pairsVal.textContent=matched+'/'+PAIRS;
+      first=null; locked=false;
+      if(matched===PAIRS) setTimeout(finish, 500);
+    } else {
+      setTimeout(()=>{
+        first.classList.remove('flipped'); second.classList.remove('flipped');
+        first=null; locked=false;
+      }, 750);
+    }
+  }
+
+  function finish(){
+    overlayMode='result';
+    renderOverlay();
+    overlay.classList.remove('hidden');
+  }
+
+  playBtn.addEventListener('click', ()=>{
+    overlay.classList.add('hidden');
+    moves=0; matched=0; first=null; locked=false;
+    movesVal.textContent=0; pairsVal.textContent='0/'+PAIRS;
+    overlayMode='intro';
+    build();
+  });
+
+  applyStaticTexts();
+})();
+</script>
+</body>
+</html>

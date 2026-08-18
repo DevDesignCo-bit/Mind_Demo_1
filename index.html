@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09191b">
+  <title>mind+ — Train your mind</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#09191b; --text:#efede3; --muted:#b9beb7; --line:rgba(239,237,227,.13); --cyan:#58b9d0; }
+    * { box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body { margin:0; overflow-x:hidden; background:var(--bg); color:var(--text); font-family:Manrope,Arial,sans-serif; }
+    button, a { font:inherit; } button { cursor:pointer; }
+    .hero { position:relative; min-height:1200px; isolation:isolate; overflow:hidden; }
+    .hero-art { position:absolute; z-index:-1; inset:0; background:url('IMG DEKP.png') center top / cover no-repeat; }
+    .site-header { height:86px; display:flex; align-items:center; justify-content:space-between; padding:0 clamp(24px,5.5vw,80px); border-bottom:1px solid var(--line); }
+    .logo { display:block; width:96px; height:22px; object-fit:contain; }
+    .nav { display:flex; align-items:center; gap:61px; }
+    .nav a { color:#e9e5dc; font-size:16px; font-weight:300; text-decoration:none; transition:color .2s; }
+    .nav a:hover, .nav a:focus-visible { color:var(--cyan); outline:none; }
+    .hero-copy { width:min(535px,42vw); margin:118px 0 0 clamp(24px,5.5vw,80px); }
+    .eyebrow { margin:0 0 23px; color:var(--cyan); font-size:16px; font-weight:500; }
+    h1 { margin:0; font-size:clamp(52px,5.3vw,72px); font-weight:300; line-height:.98; letter-spacing:-.066em; }
+    .description { max-width:510px; margin:56px 0 0; color:var(--muted); font-size:24px; font-weight:300; line-height:1.26; letter-spacing:-.04em; }
+    .hero-actions { display:flex; align-items:center; gap:46px; margin-top:61px; }
+    .primary-button { display:grid; width:398px; max-width:100%; height:68px; place-items:center; border:1px solid rgba(239,237,227,.48); border-radius:999px; color:var(--text); background:rgba(5,18,20,.38); font-size:16px; font-weight:400; text-decoration:none; transition:background .2s, border-color .2s, transform .2s; }
+    .primary-button:hover, .primary-button:focus-visible { border-color:var(--cyan); background:rgba(88,185,208,.14); outline:none; transform:translateY(-2px); }
+    .text-link { padding:10px 0; color:var(--cyan); font-size:16px; font-weight:300; text-underline-offset:3px; }
+    .benefits { position:absolute; right:clamp(24px,4.8vw,70px); bottom:122px; left:clamp(24px,6.05vw,87px); display:grid; grid-template-columns:repeat(3,1fr); gap:47px; }
+    .benefit { min-height:194px; display:grid; grid-template-columns:106px 1fr; align-items:center; padding:28px 22px 22px 0; border:1px solid var(--line); border-radius:11px; background:rgba(8,24,26,.31); }
+    .benefit img { width:97px; height:97px; margin:auto; object-fit:contain; }
+    .benefit h2 { max-width:225px; margin:0; font-size:19px; font-weight:600; line-height:1.22; letter-spacing:-.045em; }
+    .benefit p { max-width:240px; margin:19px 0 0; color:#c1c3bc; font-size:13px; font-weight:300; line-height:1.25; letter-spacing:-.035em; }
+    .game-picker { position:fixed; z-index:10; inset:0; overflow-y:auto; padding:36px clamp(24px,5.5vw,80px) 60px; opacity:0; visibility:hidden; background:radial-gradient(ellipse at 76% 0%, #641b23 0%, transparent 38%),var(--bg); transition:opacity .28s ease, visibility .28s; }
+    .game-picker.is-open, .game-picker:target { opacity:1; visibility:visible; }
+    .picker-header { display:flex; align-items:center; justify-content:space-between; max-width:1280px; margin:auto; }
+    .close-button { display:grid; width:42px; height:42px; place-items:center; border:1px solid var(--line); border-radius:50%; color:var(--text); background:transparent; font-size:28px; font-weight:300; line-height:1; text-decoration:none; }
+    .close-button:hover, .close-button:focus-visible { border-color:var(--cyan); color:var(--cyan); outline:none; }
+    .picker-content { max-width:1280px; margin:78px auto 0; }
+    .picker-content h2 { max-width:700px; margin:20px 0 18px; font-size:clamp(44px,5.4vw,74px); font-weight:300; line-height:1; letter-spacing:-.065em; }
+    .picker-intro { max-width:545px; margin:0 0 43px; color:var(--muted); font-size:19px; font-weight:300; line-height:1.4; }
+    .games-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:17px; }
+    .game-card { min-height:258px; display:flex; flex-direction:column; justify-content:space-between; padding:24px; border:1px solid var(--line); border-radius:11px; color:var(--text); text-decoration:none; background:rgba(3,16,18,.35); transition:transform .2s, border-color .2s, background .2s; }
+    .game-card:hover, .game-card:focus-visible { border-color:var(--cyan); background:rgba(88,185,208,.09); outline:none; transform:translateY(-5px); }
+    .game-number, .play-game { color:var(--cyan); font-size:13px; font-weight:500; }
+    .game-card h3 { margin:0; font-size:23px; font-weight:500; line-height:1.05; letter-spacing:-.055em; }
+    .game-card p { margin:13px 0 0; color:var(--muted); font-size:13px; font-weight:300; line-height:1.34; }
+    @media (max-width:1000px) { .benefits { gap:16px; } .benefit { grid-template-columns:72px 1fr; } .games-grid { grid-template-columns:repeat(3,1fr); } }
+    @media (max-width:700px) {
+      .hero { min-height:1526px; padding-bottom:0; }
+      .hero-art { height:500px; background-image:url('IMG MOBILE.png'); background-size:100% auto; background-position:top center; }
+      .site-header { height:62px; padding:0 23px; border-color:rgba(239,237,227,.09); } .nav { display:none; }
+      .hero-copy { width:auto; margin:303px 23px 0; }
+      .eyebrow { margin-bottom:17px; font-size:12px; }
+      h1 { font-size:42px; line-height:1.02; letter-spacing:-.06em; }
+      .description { max-width:295px; margin-top:42px; font-size:16px; line-height:1.28; }
+      .hero-actions { display:flex; flex-direction:column; gap:25px; margin-top:40px; }
+      .primary-button { width:100%; height:60px; font-size:16px; } .text-link { font-size:14px; }
+      .benefits { position:static; display:block; margin:66px 23px 0; }
+      .benefit { min-height:167px; grid-template-columns:105px 1fr; padding:22px 17px 22px 0; margin-bottom:40px; }
+      .benefit h2 { font-size:17px; } .benefit p { margin-top:17px; font-size:12px; } .benefit img { width:70px; height:70px; }
+      .game-picker { padding:24px 23px 42px; } .picker-content { margin-top:55px; } .picker-content h2 { font-size:44px; }
+      .picker-intro { font-size:16px; margin-bottom:31px; } .games-grid { grid-template-columns:1fr; gap:12px; } .game-card { min-height:165px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero">
+    <div class="hero-art" aria-hidden="true"></div>
+    <header class="site-header">
+      <a href="#top" aria-label="Mind+ home"><img class="logo" src="LOGO.png" alt="mind+"></a>
+      <nav class="nav" aria-label="Primary navigation"><a href="#benefits">Benefits</a><a href="#games" data-open-games>Train</a><a href="#games" data-open-games>Games</a><a href="#benefits">My Stats</a></nav>
+    </header>
+    <section class="hero-copy" id="top">
+      <p class="eyebrow">AI-POWERED</p><h1>A stronger mind<br>starts with a<br>single challenge</h1>
+      <p class="description">Take an AI-powered cognitive test and discover your scores. Then train with personalized games.</p>
+      <div class="hero-actions"><a class="primary-button" id="start-test" href="#games">Start Test</a><a class="text-link" href="#benefits">Not now</a></div>
+    </section>
+    <section class="benefits" id="benefits" aria-label="Benefits">
+      <article class="benefit"><img src="brain.svg" alt="" aria-hidden="true"><div><h2>Train more than 23 cognitive skills</h2><p>Memory, perception, hearing, logic, math and more.</p></div></article>
+      <article class="benefit"><img src="stats.svg" alt="" aria-hidden="true"><div><h2>Personalized with<br>Artificial Intelligence</h2><p>Adaptive training that fits your mind and evolves with you.</p></div></article>
+      <article class="benefit"><img src="games.svg" alt="" aria-hidden="true"><div><h2>Fun. Engaging.<br>Effective</h2><p>Games designed by experts to challenge and improve.</p></div></article>
+    </section>
+  </main>
+  <section class="game-picker" id="games" aria-hidden="true" aria-label="Choose a game">
+    <header class="picker-header"><img class="logo" src="LOGO.png" alt="mind+"><a class="close-button" id="close-games" href="#top" aria-label="Close games">×</a></header>
+    <div class="picker-content"><p class="eyebrow">YOUR TRAINING</p><h2>Choose a game to challenge your mind.</h2><p class="picker-intro">Five short games to train memory, focus, reaction speed, calculation and reasoning.</p>
+      <div class="games-grid">
+        <a class="game-card" href="memoria-secuencia.html"><span class="game-number">01</span><div><h3>Memory Sequence</h3><p>Watch the pattern, then repeat it in the same order.</p></div><span class="play-game">Play game →</span></a>
+        <a class="game-card" href="memoria-cartas.html"><span class="game-number">02</span><div><h3>Memory Cards</h3><p>Find every matching pair with as few moves as possible.</p></div><span class="play-game">Play game →</span></a>
+        <a class="game-card" href="reaccion-rapida.html"><span class="game-number">03</span><div><h3>Quick Reaction</h3><p>Respond at exactly the right moment.</p></div><span class="play-game">Play game →</span></a>
+        <a class="game-card" href="calculo-mental.html"><span class="game-number">04</span><div><h3>Mental Math</h3><p>Solve quick calculations before time runs out.</p></div><span class="play-game">Play game →</span></a>
+        <a class="game-card" href="secuencia-numerica.html"><span class="game-number">05</span><div><h3>Number Sequence</h3><p>Memorize a growing series of numbers.</p></div><span class="play-game">Play game →</span></a>
+      </div>
+    </div>
+  </section>
+</body>
+</html>
